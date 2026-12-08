@@ -1,6 +1,11 @@
-const CACHE='chronos-shell-v1.0.2';
+const VERSION='1.0.3';
+const CACHE='chronos-shell-v'+VERSION;
 const SHELL=['./','./index.html','./styles.css','./manifest.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./src/app.js','./src/ForceEngine.js','./src/StopwatchEngine.js','./src/SettingsStorage.js','./src/PresetManager.js','./src/TimerEngine.js','./src/AlarmEngine.js','./src/WorldClockEngine.js','./src/SecretGestureController.js','./src/UIProfileManager.js','./src/PWAController.js','./src/SoundEngine.js'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL))));
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL.map(path=>{
+ const url=new URL(path,self.registration.scope);
+ url.searchParams.set('__chronos',VERSION);
+ return new Request(url,{cache:'reload'});
+})))));
 // Updates wait until explicitly accepted in the private panel. No mid-performance reload.
 self.addEventListener('message',event=>{if(event.data?.type==='ACTIVATE')self.skipWaiting();});
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('chronos-shell-')&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
