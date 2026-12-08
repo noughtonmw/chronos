@@ -1,0 +1,2 @@
+# Visual contract
+Operate mode. User-pinned Apple Clock conventions. Black full-screen canvas, system font with tabular light numerals, orange navigation, circular gray/green/red stopwatch controls. Floating translucent tab bar for current style; flat bar for legacy style. No fabricated status bar. Safe areas from CSS env(), no model detection. iPhone 11 at 414x896 is the primary target. Hidden panel is a separate thumb-friendly sheet. No decorative images needed.
