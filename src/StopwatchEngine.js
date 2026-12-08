@@ -45,7 +45,7 @@ export class StopwatchEngine {
   restore(s) {
     if (!s || !Number.isFinite(s.elapsed) || s.elapsed < 0 || !Array.isArray(s.laps) || s.laps.length > 10000 || !Number.isInteger(s.lapBaseCS) || s.lapBaseCS < 0) return;
     let previous = 0;
-    for (const l of s.laps) { if (!Number.isFinite(l.total) || l.total < previous || l.duration !== l.total - previous) return; previous = l.total; }
+    for (const l of s.laps) { if (!l || !Number.isFinite(l.total) || l.total < previous || l.duration !== l.total - previous) return; previous = l.total; }
     if (s.lapBaseCS * 10 !== previous || previous > s.elapsed) return;
     this.elapsed = s.elapsed + (s.running && Number.isFinite(s.wall) ? Math.max(0,this.clock.wall()-s.wall) : 0);
     this.running = Boolean(s.running); this.started = this.clock.mono(); this.laps = s.laps; this.lapBaseCS = s.lapBaseCS; this.lastPaintCS = Math.floor(this.elapsed / 10);

@@ -1,4 +1,4 @@
-const CACHE='chronos-shell-v1.0.1';
+const CACHE='chronos-shell-v1.0.2';
 const SHELL=['./','./index.html','./styles.css','./manifest.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./src/app.js','./src/ForceEngine.js','./src/StopwatchEngine.js','./src/SettingsStorage.js','./src/PresetManager.js','./src/TimerEngine.js','./src/AlarmEngine.js','./src/WorldClockEngine.js','./src/SecretGestureController.js','./src/UIProfileManager.js','./src/PWAController.js','./src/SoundEngine.js'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL))));
 // Updates wait until explicitly accepted in the private panel. No mid-performance reload.

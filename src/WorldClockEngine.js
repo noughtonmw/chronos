@@ -5,7 +5,7 @@ export class WorldClockEngine {
   constructor(storage) {
     this.storage=storage; this.cities=cities.map(([ru,en,zone])=>({ru,en,zone}));
     if (Intl.supportedValuesOf) for (const zone of Intl.supportedValuesOf('timeZone')) if(!this.cities.some(c=>c.zone===zone)) { const name=zone.split('/').pop().replaceAll('_',' '); this.cities.push({ru:name,en:name,zone}); }
-    this.selected=storage.get('cities',[]); if(!Array.isArray(this.selected)) this.selected=[]; this.selected=this.selected.filter(c=>this.cities.some(x=>x.zone===c.zone&&x.en===c.en));
+    this.selected=storage.get('cities',[]); if(!Array.isArray(this.selected)) this.selected=[]; this.selected=this.selected.filter(c=>c && this.cities.some(x=>x.zone===c.zone&&x.en===c.en));
   }
   search(q) { q=q.toLocaleLowerCase();return this.cities.filter(c=>`${c.ru} ${c.en} ${c.zone}`.toLocaleLowerCase().includes(q)).slice(0,80); }
   add(city) { if(!this.selected.some(c=>c.en===city.en&&c.zone===city.zone)) this.selected.push(city); this.storage.set('cities',this.selected); }

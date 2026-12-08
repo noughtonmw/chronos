@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ForceEngine,parseScript,validateConfig,nearestCentisecond } from '../src/ForceEngine.js';
 import { StopwatchEngine,formatTime } from '../src/StopwatchEngine.js';
-import { SettingsStorage } from '../src/SettingsStorage.js';
+import { SettingsStorage,makePIN } from '../src/SettingsStorage.js';
 import { TimerEngine } from '../src/TimerEngine.js';
 import { AlarmEngine } from '../src/AlarmEngine.js';
 import { WorldClockEngine } from '../src/WorldClockEngine.js';
@@ -33,3 +33,5 @@ test('time zones, fractional offsets and daylight-saving transition',()=>{const 
 test('presets persist, duplicate, update, round-trip safely, and do not export PIN',()=>{const s=memory(),p=new PresetManager(s),a=p.save('A',{mode:'single',number:0});p.save('Updated',{mode:'single',number:99},a.id);assert.equal(p.items.length,1);p.duplicate(a.id);assert.equal(new PresetManager(s).items.length,2);const json=p.export({language:'en',pin:'1234'});assert.equal(json.includes('1234'),false);p.import(json);assert.equal(p.items[0].config.number,99);p.remove(p.items[0].id);assert.equal(p.items.length,1);assert.throws(()=>p.import('{"app":"Other"}'));assert.throws(()=>p.import(JSON.stringify({app:'Chronos',version:1,presets:[{name:'bad',config:{mode:'single',number:999}}]})));});
 test('storage corruption and quota failure return explicit safe defaults',()=>{const s=new SettingsStorage({getItem(){return 'broken json';},setItem(){throw Error('quota');}});assert.deepEqual(s.get('x',[]),[]);assert.equal(s.set('x',{}),false);assert.ok(s.error);});
 test('formatting preserves leading zero and long durations',()=>{assert.equal(formatTime(0),'00:00,00');assert.equal(formatTime(7210),'00:07,21');assert.equal(formatTime(3600000),'60:00,00');});
+test('PIN hash is salted, repeatable for verification and excludes the original PIN',async()=>{const a=await makePIN('4826'),b=await makePIN('4826',a.salt),c=await makePIN('4826');assert.equal(a.hash,b.hash);assert.notEqual(a.hash,c.hash);assert.equal(a.hash.length,64);assert.equal(JSON.stringify(a).includes('4826'),false);});
+test('corrupt persisted record arrays do not prevent app startup',()=>{const s=memory();for(const key of ['alarms','cities','timers','presets'])s.set(key,[null,{},'broken']);s.set('recentTimers',[null,-1,1000]);assert.equal(new AlarmEngine(s).items.length,0);assert.equal(new TimerEngine(s).items.length,0);assert.deepEqual(new TimerEngine(s).recent,[1000]);assert.equal(new WorldClockEngine(s).selected.length,0);assert.equal(new PresetManager(s).items.length,0);const f=fixture();f.watch.restore({elapsed:1000,lapBaseCS:0,laps:[null]});assert.equal(f.watch.value(),0);});
